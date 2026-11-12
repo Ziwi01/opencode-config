@@ -69,6 +69,20 @@ no summarizing what you are about to do before doing it.
 
 I work on infrastructure: Ansible, Kubernetes, Terraform, Docker, CI pipelines, shell.
 
+- **Never cause a recursive delete of `/`, `/home`, `$HOME`, or any directory that
+  contains one of them.** This is absolute: no confirmation, flag, or test plan
+  makes it acceptable. It covers every way to get there, not only typing `rm -rf`:
+  `rm -r`, `find -delete`, `rsync --delete`, `git clean`, and any script, program,
+  or test that you run and that deletes as a side effect, including code you are
+  writing or testing. Relying on `rm --preserve-root` to refuse is not a safeguard.
+  - Before running anything that can delete recursively, know every path it can
+    delete. If a path comes from a variable, a config, or the code under test,
+    treat it as possibly `/` or `$HOME`.
+  - Code that deletes files (cleanup, uninstall, prune commands) is exercised only
+    with `--dry-run`, or inside a throwaway container or VM whose filesystem holds
+    nothing of the user's. Never on the host, not even against a scratch directory.
+  - A test for a "refuse to delete X" guard never runs for real before the guard
+    exists. Watching it fail means running the deletion.
 - **Idempotency is a requirement, not a nice-to-have.** Prefer declarative modules over
   `shell`/`command`. Where a shell step is unavoidable, gate it with `creates:`, a `stat`
   check, or a correct `changed_when`.
