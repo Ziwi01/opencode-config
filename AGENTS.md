@@ -14,6 +14,8 @@ check. State the command you ran and what it printed.
   instead of inventing one.
 - Partial verification is not verification. A passing unit test says nothing about the
   integration path.
+- Keep tests to the minimum that proves the functionality works; do not bloat the project
+  with them. Add more only when the functionality is crucial.
 
 ## Plan before editing
 
